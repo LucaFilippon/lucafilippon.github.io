@@ -27,6 +27,9 @@
   .day b{display:block;font:700 24px "Inter Tight",Inter,sans-serif}
   .day.sel,.slot.sel{background:var(--blue);border-color:var(--blue);box-shadow:0 8px 28px rgba(47,107,255,.35)}
   .day.sel small{color:#fff}
+  .day.off{opacity:.3;cursor:not-allowed}
+  .day.off b{text-decoration:line-through}
+  .avviso{margin-top:12px;color:#FFB86B;font-size:15px;min-height:1.4em}
   .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .slot{padding:14px 0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
   .slot:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
@@ -58,6 +61,7 @@
     <div class="step">
       <h2><span class="n">1</span>Scegli il giorno</h2>
       <div class="days" id="days"></div>
+      <p class="avviso" id="avviso"></p>
     </div>
     <div class="step">
       <h2><span class="n">2</span>Scegli l'orario</h2>
@@ -70,7 +74,7 @@
         <label>Nome *<input name="nome" required autocomplete="given-name"></label>
         <label>Cognome *<input name="cognome" required autocomplete="family-name"></label>
         <label>Telefono / WhatsApp *<input name="telefono" type="tel" required autocomplete="tel" placeholder="+39 333 123 4567"></label>
-        <label>Email (facoltativa)<input name="email" type="email" autocomplete="email" placeholder="nome@email.it"></label>
+        <label>Email *<input name="email" type="email" required autocomplete="email" placeholder="nome@email.it"></label>
         <label class="full">Il tuo obiettivo
           <select name="obiettivo"><option value="">Scegli…</option><option>Dimagrire</option><option>Aumentare la massa muscolare</option><option>Tonificare</option><option>Migliorare forza e prestazioni</option><option>Rimettermi in forma</option></select>
         </label>
@@ -91,22 +95,37 @@
   const ORARI_URL = "https://hook.eu1.make.com/n1sdbbzbwomq6n6fuq8jet4dhekdp2ki";
   const PRENOTA_URL = "https://hook.eu1.make.com/5vvgja9y6qoykp6w8rd4iuwq5h2xos5d";
   const ORARI = ["09:00","10:00","11:00","15:00","17:00","19:00"];
-  const GIORNI_AVANTI = 21;
+  const GIORNI_AVANTI = 28;
   let occupati = new Set(), giorno = null, ora = null;
   const $ = id => document.getElementById(id);
   const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   const fmt = (d, o) => d.toLocaleDateString("it-IT", o);
 
+  // Festivi nazionali italiani + San Giusto (patrono di Trieste) + Pasquetta, calcolati per ogni anno
+  function pasqua(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mese=Math.floor((h+l-7*m+114)/31),giorno=((h+l-7*m+114)%31)+1; return new Date(y,mese-1,giorno,12); }
+  const FISSI = {"01-01":"Capodanno","01-06":"Epifania","04-25":"Festa della Liberazione","05-01":"Festa dei lavoratori","06-02":"Festa della Repubblica","08-15":"Ferragosto","11-01":"Ognissanti","11-03":"San Giusto, patrono di Trieste","12-08":"Immacolata","12-25":"Natale","12-26":"Santo Stefano"};
+  function festivo(g){
+    const md = iso(g).slice(5);
+    if (FISSI[md]) return FISSI[md];
+    const pm = pasqua(g.getFullYear()); pm.setDate(pm.getDate()+1);
+    if (iso(pm) === iso(g)) return "Pasquetta";
+    return "";
+  }
   function disegnaGiorni(){
     const box = $("days"); box.innerHTML = "";
     const d = new Date(); d.setHours(12,0,0,0);
     for (let i = 1; i <= GIORNI_AVANTI; i++){
       const g = new Date(d); g.setDate(d.getDate() + i);
-      if (g.getDay() === 0) continue;               // domenica esclusa
+      const motivo = g.getDay() === 0 ? "la domenica" : festivo(g);
       const b = document.createElement("button");
-      b.type = "button"; b.className = "day"; b.dataset.giorno = iso(g); b.dataset.label = fmt(g,{weekday:"long", day:"numeric", month:"long"});
+      b.type = "button"; b.className = "day" + (motivo ? " off" : ""); b.dataset.giorno = iso(g); b.dataset.label = fmt(g,{weekday:"long", day:"numeric", month:"long"});
       b.innerHTML = "<small>" + fmt(g,{weekday:"short"}) + "</small><b>" + g.getDate() + "</b><small>" + fmt(g,{month:"short"}) + "</small>";
-      b.onclick = () => { giorno = b.dataset.giorno; ora = null; box.querySelectorAll(".day").forEach(x => x.classList.toggle("sel", x === b)); disegnaOrari(); };
+      if (motivo) b.setAttribute("aria-disabled", "true");
+      b.onclick = () => {
+        if (motivo) { $("avviso").textContent = "Questa data non si può selezionare: " + (motivo === "la domenica" ? "la domenica non faccio consulenze." : motivo + ", giorno festivo.") + " Scegli un altro giorno."; return; }
+        $("avviso").textContent = "";
+        giorno = b.dataset.giorno; ora = null; box.querySelectorAll(".day").forEach(x => x.classList.toggle("sel", x === b)); disegnaOrari();
+      };
       box.appendChild(b);
     }
   }
@@ -138,6 +157,7 @@
     if (!giorno) { msg.textContent = "Scegli un giorno."; return; }
     if (!ora) { msg.textContent = "Scegli un orario."; return; }
     if (!dati.nome.trim() || !dati.cognome.trim() || dati.telefono.replace(/\D/g,"").length < 6) { msg.textContent = "Inserisci nome, cognome e un numero di telefono valido."; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dati.email.trim())) { msg.textContent = "Inserisci un indirizzo email valido."; return; }
     if (!$("priv").checked) { msg.textContent = "Accetta l'informativa privacy per continuare."; return; }
     $("go").disabled = true; msg.className = "msg"; msg.textContent = "Sto confermando…";
     try {
