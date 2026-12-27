@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach in Tasca by Luca | Coaching online su misura</title>
-<meta name="claude:search" content="Landing page di un servizio di coaching fitness online: presentazione del personal trainer, cosa include il percorso, prezzi mensile e trimestrale, prenotazione della consulenza gratuita e modulo di contatto. Sfondo nero con accenti blu elettrico e azzurro, foto del coach, mascotte illustrate che compaiono scorrendo e stile elegante.">
+<meta name="claude:search" content="Landing page di un servizio di coaching fitness online: presentazione del personal trainer, cosa include il percorso, prezzi mensile, trimestrale e semestrale, prenotazione della consulenza gratuita e modulo di contatto. Sfondo nero con accenti blu elettrico e azzurro, foto del coach, mascotte illustrate che compaiono scorrendo e stile elegante.">
 <meta name="description" content="Un percorso a 360 gradi in cui ti segue Luca, cucito su di te: scheda su misura, obiettivo calorico e macro, supporto WhatsApp e correzione dei tuoi video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,7 +188,7 @@
 
 <style>
   .launch{display:inline-flex;gap:8px;align-items:center;background:rgba(79,195,247,.1);color:var(--azure);border:1px solid rgba(79,195,247,.3);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;margin-bottom:8px}
-  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px;max-width:880px}
+  .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;max-width:1120px}
   .plan{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px;display:flex;flex-direction:column}
   .plan.best{background:linear-gradient(180deg,rgba(47,107,255,.16),var(--card) 60%);border-color:rgba(47,107,255,.6);box-shadow:0 20px 60px rgba(47,107,255,.18)}
   .plan .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -201,7 +201,7 @@
   .plan li svg,.book li svg{flex:none;width:20px;height:20px;color:var(--azure);margin-top:3px}
   .plan .btn{width:100%}
   .note{color:var(--muted);font-size:15px;margin-top:20px}
-  @media (max-width:760px){.plans{grid-template-columns:1fr}}
+  @media (max-width:980px){.plans{grid-template-columns:1fr;max-width:560px}}
 </style>
 <section id="prezzi">
   <div class="wrap">
@@ -218,11 +218,18 @@
         <ul data-list="Scheda su misura sempre aggiornata|Obiettivo calorico e macro|Supporto WhatsApp con Luca|Correzione dei tuoi video"></ul>
         <a class="btn btn-g" href="#contatti">Inizia con la consulenza</a>
       </div>
-      <div class="plan best">
-        <div class="top"><h3>Trimestrale</h3><span class="tag">Più conveniente</span></div>
+      <div class="plan">
+        <div class="top"><h3>Trimestrale</h3></div>
         <div class="price">99 € <small>ogni 3 mesi</small></div>
         <div class="sub">Pari a 33 € al mese, risparmi il 15%</div>
-        <ul data-list="Tutto quello del mensile|Tre mesi pieni, il tempo giusto per vedere i progressi|Un solo pagamento, zero pensieri"></ul>
+        <ul data-list="Tutto quello del mensile|Tre mesi pieni per vedere i primi progressi|Un solo pagamento, zero pensieri"></ul>
+        <a class="btn btn-g" href="#contatti">Inizia con la consulenza</a>
+      </div>
+      <div class="plan best">
+        <div class="top"><h3>Semestrale</h3><span class="tag">Più conveniente</span></div>
+        <div class="price">179 € <small>ogni 6 mesi</small></div>
+        <div class="sub">Pari a 30 € al mese, risparmi il 23%</div>
+        <ul data-list="Tutto quello del mensile|Sei mesi: il tempo giusto per cambiare davvero il fisico|Un solo pagamento, il prezzo più basso"></ul>
         <a class="btn btn-p" href="#contatti">Inizia con la consulenza</a>
       </div>
     </div>
