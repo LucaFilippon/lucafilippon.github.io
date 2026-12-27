@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prenota la consulenza gratuita | Coach in Tasca by Luca</title>
+<meta name="description" content="Prenota la tua consulenza gratuita di 30 minuti con Luca: scegli giorno e orario.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050608;--card:#0E1118;--line:rgba(255,255,255,.08);--ink:#fff;--muted:#A3ABBD;--blue:#2F6BFF;--azure:#4FC3F7;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:var(--azure)}
+  main{width:min(760px,100% - 32px);margin:0 auto;padding:28px 0 80px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px}
+  .logo{font:700 22px "Inter Tight",Inter,sans-serif;color:#fff;text-decoration:none}.logo span{color:var(--azure)}
+  .back{color:var(--muted);text-decoration:none;font-size:15px}
+  h1{font:700 clamp(32px,6vw,46px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:12px}
+  .lead{color:var(--muted);margin-bottom:32px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:18px}
+  .step h2{font:600 19px Inter,sans-serif;margin-bottom:16px;display:flex;gap:10px;align-items:center}
+  .n{width:28px;height:28px;border-radius:50%;background:rgba(47,107,255,.18);color:var(--azure);display:grid;place-items:center;font-size:14px;flex:none}
+  .days{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+  .day{flex:none;width:76px;padding:12px 0;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;text-align:center;cursor:pointer;scroll-snap-align:start;font:inherit}
+  .day small{display:block;color:var(--muted);font-size:13px;text-transform:capitalize}
+  .day b{display:block;font:700 24px "Inter Tight",Inter,sans-serif}
+  .day.sel,.slot.sel{background:var(--blue);border-color:var(--blue);box-shadow:0 8px 28px rgba(47,107,255,.35)}
+  .day.sel small{color:#fff}
+  .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .slot{padding:14px 0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
+  .slot:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+  .hint{color:var(--muted);font-size:15px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  label{display:grid;gap:6px;font-size:15px;color:var(--muted)}
+  label.full{grid-column:1/-1}
+  input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#07090D;color:#fff;font:16px Inter,sans-serif}
+  .check{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:14px}
+  .check input{width:20px;height:20px;flex:none;margin-top:2px}
+  .btn{grid-column:1/-1;padding:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 40px rgba(47,107,255,.35)}
+  .btn:disabled{opacity:.5}
+  .msg{grid-column:1/-1;font-size:15px}.msg.err{color:#FF8A8A}
+  .done{text-align:center;padding:40px 24px}
+  .done h2{display:block;font:700 30px "Inter Tight",Inter,sans-serif;margin-bottom:10px}
+  .done p{color:var(--muted)}
+  .sum{color:var(--azure);font-weight:600}
+  [hidden]{display:none!important}
+  @media (max-width:560px){form{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="index.html">Coach in <span>Tasca</span></a><a class="back" href="index.html">← Torna al sito</a></div>
+  <h1>Prenota la consulenza gratuita</h1>
+  <p class="lead">30 minuti per conoscerci: mi racconti il tuo obiettivo e capiamo insieme come posso aiutarti. È gratuita e senza impegno.</p>
+
+  <div id="flow">
+    <div class="step">
+      <h2><span class="n">1</span>Scegli il giorno</h2>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="step">
+      <h2><span class="n">2</span>Scegli l'orario</h2>
+      <p class="hint" id="slotHint">Prima scegli un giorno.</p>
+      <div class="slots" id="slots" hidden></div>
+    </div>
+    <div class="step">
+      <h2><span class="n">3</span>I tuoi dati</h2>
+      <form id="f" novalidate>
+        <label>Nome *<input name="nome" required autocomplete="given-name"></label>
+        <label>Cognome *<input name="cognome" required autocomplete="family-name"></label>
+        <label>Telefono / WhatsApp *<input name="telefono" type="tel" required autocomplete="tel" placeholder="+39 333 123 4567"></label>
+        <label>Email (facoltativa)<input name="email" type="email" autocomplete="email" placeholder="nome@email.it"></label>
+        <label class="full">Il tuo obiettivo
+          <select name="obiettivo"><option value="">Scegli…</option><option>Dimagrire</option><option>Aumentare la massa muscolare</option><option>Tonificare</option><option>Migliorare forza e prestazioni</option><option>Rimettermi in forma</option></select>
+        </label>
+        <div class="check"><input type="checkbox" id="priv" required><label for="priv" style="display:block">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento al trattamento dei miei dati per essere ricontattato. *</label></div>
+        <p class="msg" id="msg"></p>
+        <button class="btn" id="go" type="submit">Conferma la prenotazione</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="step done" id="done" hidden>
+    <h2>Prenotazione confermata!</h2>
+    <p>Ci vediamo <span class="sum" id="sum"></span>.<br>Sarai ricontattato al più presto con i dettagli della videochiamata.</p>
+    <p style="margin-top:22px"><a href="index.html">Torna al sito</a></p>
+  </div>
+</main>
+<script>
+  const ORARI_URL = "https://hook.eu1.make.com/n1sdbbzbwomq6n6fuq8jet4dhekdp2ki";
+  const PRENOTA_URL = "https://hook.eu1.make.com/5vvgja9y6qoykp6w8rd4iuwq5h2xos5d";
+  const ORARI = ["09:00","10:00","11:00","15:00","17:00","19:00"];
+  const GIORNI_AVANTI = 21;
+  let occupati = new Set(), giorno = null, ora = null;
+  const $ = id => document.getElementById(id);
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const fmt = (d, o) => d.toLocaleDateString("it-IT", o);
+
+  function disegnaGiorni(){
+    const box = $("days"); box.innerHTML = "";
+    const d = new Date(); d.setHours(12,0,0,0);
+    for (let i = 1; i <= GIORNI_AVANTI; i++){
+      const g = new Date(d); g.setDate(d.getDate() + i);
+      if (g.getDay() === 0) continue;               // domenica esclusa
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "day"; b.dataset.giorno = iso(g); b.dataset.label = fmt(g,{weekday:"long", day:"numeric", month:"long"});
+      b.innerHTML = "<small>" + fmt(g,{weekday:"short"}) + "</small><b>" + g.getDate() + "</b><small>" + fmt(g,{month:"short"}) + "</small>";
+      b.onclick = () => { giorno = b.dataset.giorno; ora = null; box.querySelectorAll(".day").forEach(x => x.classList.toggle("sel", x === b)); disegnaOrari(); };
+      box.appendChild(b);
+    }
+  }
+  function disegnaOrari(){
+    const box = $("slots"); box.innerHTML = ""; box.hidden = false;
+    let liberi = 0;
+    ORARI.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "slot"; b.textContent = o;
+      b.disabled = occupati.has(giorno + "_" + o);
+      if (!b.disabled) liberi++;
+      b.onclick = () => { ora = o; box.querySelectorAll(".slot").forEach(x => x.classList.toggle("sel", x === b)); };
+      box.appendChild(b);
+    });
+    $("slotHint").textContent = liberi ? "Orari disponibili (la consulenza dura 30 minuti):" : "Questo giorno è pieno, scegline un altro.";
+  }
+  async function caricaOccupati(){
+    try {
+      const r = await fetch(ORARI_URL, {cache:"no-store"});
+      const j = await r.json();
+      occupati = new Set((j.occupati || "").split(",").filter(Boolean));
+    } catch (e) { /* nessuna prenotazione o rete lenta: il controllo finale lo fa comunque il server */ }
+    if (giorno) disegnaOrari();
+  }
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, msg = $("msg"); msg.className = "msg err";
+    const dati = Object.fromEntries(new FormData(f));
+    if (!giorno) { msg.textContent = "Scegli un giorno."; return; }
+    if (!ora) { msg.textContent = "Scegli un orario."; return; }
+    if (!dati.nome.trim() || !dati.cognome.trim() || dati.telefono.replace(/\D/g,"").length < 6) { msg.textContent = "Inserisci nome, cognome e un numero di telefono valido."; return; }
+    if (!$("priv").checked) { msg.textContent = "Accetta l'informativa privacy per continuare."; return; }
+    $("go").disabled = true; msg.className = "msg"; msg.textContent = "Sto confermando…";
+    try {
+      const r = await fetch(PRENOTA_URL, {method:"POST", body:new URLSearchParams({...dati, giorno, ora})});
+      const j = await r.json();
+      if (j.ok) {
+        const label = document.querySelector('.day[data-giorno="' + giorno + '"]').dataset.label;
+        $("sum").textContent = label + " alle " + ora; $("flow").hidden = true; $("done").hidden = false; window.scrollTo(0,0); return;
+      }
+      if (j.motivo === "occupato") { msg.className = "msg err"; msg.textContent = "Peccato, qualcuno ha appena preso questo orario. Scegline un altro."; ora = null; await caricaOccupati(); }
+      else { msg.className = "msg err"; msg.textContent = "Controlla i dati inseriti e riprova."; }
+    } catch (err) { msg.className = "msg err"; msg.textContent = "Qualcosa non ha funzionato. Riprova tra poco o scrivimi su Instagram."; }
+    $("go").disabled = false;
+  });
+  disegnaGiorni(); caricaOccupati();
+</script>
+</body>
+</html>
