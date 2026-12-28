@@ -48,6 +48,15 @@
   .done img{width:150px;margin-bottom:12px}
   .done h2{font:700 30px "Inter Tight",Inter,sans-serif;margin-bottom:10px}
   .done p{color:var(--muted)}
+  .foto{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .foto label{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 8px;border:1px dashed rgba(79,195,247,.45);border-radius:16px;background:rgba(47,107,255,.06);cursor:pointer;color:#DDE3F0;font-size:14px;min-height:170px;align-content:center}
+  .foto label.ok{border-style:solid;border-color:var(--blue)}
+  .foto input{display:none}
+  .foto img{width:100%;max-height:150px;object-fit:contain;border-radius:10px;display:none}
+  .foto label.ok img{display:block}
+  .foto .piu{width:44px;height:44px;border-radius:50%;background:rgba(47,107,255,.18);color:var(--azure);display:grid;place-items:center;font-size:26px}
+  .foto label.ok .piu{display:none}
+  .regole{grid-column:1/-1;margin:0 0 0 18px;color:var(--muted);font-size:14px}
   [hidden]{display:none!important}
   .solo-donna{display:none!important}
   body.donna .solo-donna{display:grid!important}
@@ -65,8 +74,19 @@
   <form id="f" novalidate>
     <div class="bar"><div class="t"><div class="f" id="prog"></div></div><small id="progT">0% completato</small></div>
     <div id="sezioni"></div>
+    <fieldset id="fotoBox">
+      <legend><span class="n">📸</span>Le tue foto di partenza</legend>
+      <p class="hint" style="margin-top:0">Servono per capire da dove partiamo e per vedere i progressi mese dopo mese. Le vediamo solo io e il sistema che prepara la scheda: restano private.</p>
+      <ul class="regole"><li>Luce buona, davanti a una parete chiara.</li><li>Abbigliamento aderente: costume, pantaloncini e top o canotta.</li><li>In piedi, rilassato, braccia lungo i fianchi, tutto il corpo nell'inquadratura (testa compresa).</li><li>Telefono all'altezza del petto, a 2-3 metri (meglio se te la fa qualcuno o con il timer).</li></ul>
+      <div class="foto" data-req-foto="1">
+        <label data-f="fronte"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Fronte</b></label>
+        <label data-f="lato"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Lato</b></label>
+        <label data-f="retro"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Retro</b></label>
+      </div>
+    </fieldset>
     <fieldset>
       <div class="check"><input type="checkbox" id="priv" required><label for="priv" style="display:block">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento esplicitamente al trattamento dei miei dati, compresi quelli sulla salute, per la preparazione del mio programma di allenamento e alimentazione. *</label></div>
+      <div class="check"><input type="checkbox" id="fotoOk"><label for="fotoOk" style="display:block">Facoltativo: acconsento che Luca usi le mie foto di prima e dopo per mostrare i risultati sul sito e sui social di Coach in Tasca. Se lo chiedo, il volto viene coperto. Posso ritirare il consenso quando voglio.</label></div>
       <div class="check"><input type="checkbox" id="magg" required><label for="magg" style="display:block">Confermo di avere almeno 18 anni e che le informazioni sulla mia salute sono veritiere. *</label></div>
     </fieldset>
     <p class="msg" id="msg"></p>
@@ -185,15 +205,29 @@ S.forEach(([titolo, qs], i) => {
   box.insertAdjacentHTML("beforeend", h + '</fieldset>');
 });
 const f = document.getElementById("f");
+const FOTO = {};
+function riduci(file){ return new Promise((ok, ko) => {
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { const m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.82)); };
+  img.onerror = () => ko(new Error("foto")); img.src = u; }); }
+document.querySelectorAll(".foto label").forEach(l => l.querySelector("input").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const d = await riduci(file); FOTO[l.dataset.f] = d.split(",")[1]; l.querySelector("img").src = d; l.classList.add("ok"); }
+  catch (err) { alert("Non riesco a leggere questa foto, provane un'altra."); }
+  progresso(); }));
+
 f.elements.sesso.addEventListener("change", e => document.body.classList.toggle("donna", e.target.value === "Donna"));
 function mancanti(){
   const out = [];
   f.querySelectorAll("[required]").forEach(el => { if (el.type === "checkbox" ? !el.checked : !el.value.trim()) out.push(el); });
   f.querySelectorAll('[data-req="1"]').forEach(c => { if (!c.querySelector("input:checked")) out.push(c); });
   if (![...f.querySelectorAll('.days select')].some(s => s.value !== "No")) out.push(f.querySelector('.days'));
+  ["fronte","lato","retro"].forEach(k => { if (!FOTO[k]) out.push(document.querySelector('.foto [data-f="' + k + '"]')); });
   return out;
 }
-function totale(){ return f.querySelectorAll("[required]").length + f.querySelectorAll('[data-req="1"]').length + 1; }
+function totale(){ return f.querySelectorAll("[required]").length + f.querySelectorAll('[data-req="1"]').length + 4; }
 function progresso(){
   const p = Math.round((1 - mancanti().length / totale()) * 100);
   document.getElementById("prog").style.width = p + "%";
@@ -220,14 +254,16 @@ f.addEventListener("submit", async e => {
   e.preventDefault();
   const msg = document.getElementById("msg"); msg.className = "msg err";
   const m = mancanti();
-  if (m.length) { msg.textContent = "Manca qualche risposta obbligatoria (quelle con *)."; m[0].scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if (m.length) { msg.textContent = m[0].closest && m[0].closest(".foto") ? "Mancano le foto (fronte, lato e retro)." : "Manca qualche risposta obbligatoria (quelle con *)."; m[0].scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.elements.email.value.trim())) { msg.textContent = "Controlla l'indirizzo email."; return; }
   const [d, riepilogo] = raccogli();
   const id = "Q" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
   const corpo = {id, nome:d.nome, cognome:d.cognome, email:d.email, telefono:d.telefono, eta:d.eta, sesso:d.sesso, altezza:d.altezza, peso:d.peso,
     obiettivo:d.obiettivo, disponibilita:d.disponibilita, dove:d.dove, livello:d.livello, infortuni:d.infortuni, patologie:d.patologie, dca:d.dca,
-    riepilogo, risposte_json: JSON.stringify(d)};
-  document.getElementById("go").disabled = true; msg.className = "msg"; msg.textContent = "Invio in corso…";
+    riepilogo, risposte_json: JSON.stringify(Object.assign(d, {consenso_foto_pubbliche: document.getElementById("fotoOk").checked ? "Sì" : "No"})),
+    consenso_foto: document.getElementById("fotoOk").checked ? "Sì" : "No",
+    foto_fronte: FOTO.fronte, foto_lato: FOTO.lato, foto_retro: FOTO.retro};
+  document.getElementById("go").disabled = true; msg.className = "msg"; msg.textContent = "Invio in corso… (con le foto può volerci qualche secondo)";
   try {
     const r = await fetch(URL_QUESTIONARIO, {method:"POST", body:new URLSearchParams(corpo)});
     if (!r.ok) throw new Error();

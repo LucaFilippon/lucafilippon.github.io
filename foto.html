@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foto del mese | Coach in Tasca by Luca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050608;--card:#0E1118;--line:rgba(255,255,255,.08);--muted:#A3ABBD;--blue:#2F6BFF;--azure:#4FC3F7;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:17px/1.6 Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased}
+  main{width:min(720px,100% - 32px);margin:0 auto;padding:28px 0 80px}
+  .logo{font:700 22px "Inter Tight",Inter,sans-serif;color:#fff;text-decoration:none}.logo span{color:var(--azure)}
+  .hero{display:flex;gap:16px;align-items:flex-end;margin:26px 0 18px}
+  .hero img{width:90px;flex:none}
+  h1{font:700 clamp(28px,6vw,40px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+  .lead{color:var(--muted)}
+  .box{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px}
+  ul{margin-left:18px;color:var(--muted);font-size:15px}
+  .foto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .foto label{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 8px;border:1px dashed rgba(79,195,247,.45);border-radius:16px;background:rgba(47,107,255,.06);cursor:pointer;color:#DDE3F0;font-size:14px;min-height:170px;align-content:center}
+  .foto label.ok{border-style:solid;border-color:var(--blue)}
+  .foto input{display:none}
+  .foto img{width:100%;max-height:150px;object-fit:contain;border-radius:10px;display:none}
+  .foto label.ok img{display:block}
+  .piu{width:44px;height:44px;border-radius:50%;background:rgba(47,107,255,.18);color:var(--azure);display:grid;place-items:center;font-size:26px}
+  .foto label.ok .piu{display:none}
+  .btn{width:100%;padding:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 40px rgba(47,107,255,.35)}
+  .btn:disabled{opacity:.5}
+  .msg{margin:12px 0;font-size:15px}.msg.err{color:#FF8A8A}
+  .done{text-align:center}
+  .done img{width:140px;margin-bottom:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="index.html">Coach in <span>Tasca</span></a>
+  <div class="hero"><div>
+    <h1>Le foto del mese<span id="chi"></span></h1>
+    <p class="lead">Una volta al mese, sempre nelle stesse condizioni: così vediamo davvero i tuoi progressi. Le vediamo solo io e il sistema di analisi.</p>
+  </div><img src="img/m_presenta.webp" alt="" width="243" height="560"></div>
+
+  <div id="form">
+    <div class="box">
+      <ul><li>Stessa luce, stessa parete e stessa ora delle volte scorse (meglio la mattina, a digiuno).</li><li>Abbigliamento aderente: costume, pantaloncini e top o canotta.</li><li>In piedi, rilassato, braccia lungo i fianchi, tutto il corpo nell'inquadratura.</li><li>Telefono all'altezza del petto, a 2-3 metri (con il timer o con un aiuto).</li></ul>
+      <div class="foto">
+        <label data-f="fronte"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Fronte</b></label>
+        <label data-f="lato"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Lato</b></label>
+        <label data-f="retro"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Retro</b></label>
+      </div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <button class="btn" id="go" type="button">Invia le foto</button>
+  </div>
+
+  <div class="box done" id="done" hidden>
+    <img src="img/m_esulta.webp" alt="">
+    <h2 style="font:700 28px 'Inter Tight',Inter,sans-serif;margin-bottom:8px">Foto ricevute! 💪</h2>
+    <p class="lead">Le confronto con quelle dei mesi scorsi e nel prossimo resoconto ti dico come stai andando.</p>
+  </div>
+</main>
+<script>
+{
+const URL_FOTO = "https://hook.eu1.make.com/wgtwnrsv64q8hkgne439dbn4gufafliw";
+const q = new URLSearchParams(location.search);
+const cliente = q.get("c") || "", nome = q.get("n") || "";
+if (nome) document.getElementById("chi").textContent = ", " + nome.split(" ")[0];
+const FOTO = {}, msg = document.getElementById("msg"), go = document.getElementById("go");
+if (!cliente) { msg.className = "msg err"; msg.textContent = "Apri questa pagina dal link nella tua scheda (pagina Check-in), così le foto arrivano nella tua cartella."; go.disabled = true; }
+function riduci(file){ return new Promise((ok, ko) => {
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.82)); };
+  img.onerror = () => ko(new Error("foto")); img.src = u; }); }
+document.querySelectorAll(".foto label").forEach(l => l.querySelector("input").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const d = await riduci(file); FOTO[l.dataset.f] = d.split(",")[1]; l.querySelector("img").src = d; l.classList.add("ok"); msg.textContent = ""; }
+  catch (err) { msg.className = "msg err"; msg.textContent = "Non riesco a leggere questa foto, provane un'altra."; }
+}));
+go.addEventListener("click", async () => {
+  if (!FOTO.fronte || !FOTO.lato || !FOTO.retro) { msg.className = "msg err"; msg.textContent = "Servono tutte e tre le foto: fronte, lato e retro."; return; }
+  go.disabled = true; msg.className = "msg"; msg.textContent = "Invio in corso… può volerci qualche secondo";
+  try {
+    const r = await fetch(URL_FOTO, {method: "POST", body: new URLSearchParams({c: cliente, n: nome.replace(/_/g, " "), fronte: FOTO.fronte, lato: FOTO.lato, retro: FOTO.retro})});
+    if (!r.ok) throw new Error();
+    document.getElementById("form").hidden = true; document.getElementById("done").hidden = false; scrollTo(0, 0);
+  } catch (err) { msg.className = "msg err"; msg.textContent = "Invio non riuscito. Riprova tra poco oppure mandamele su WhatsApp."; go.disabled = false; }
+});
+}
+</script>
+</body>
+</html>
