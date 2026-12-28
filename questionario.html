@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Questionario iniziale | Coach in Tasca by Luca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050608;--card:#0E1118;--line:rgba(255,255,255,.08);--ink:#fff;--muted:#A3ABBD;--blue:#2F6BFF;--azure:#4FC3F7;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:var(--azure)}
+  main{width:min(760px,100% - 32px);margin:0 auto;padding:28px 0 80px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px}
+  .logo{font:700 22px "Inter Tight",Inter,sans-serif;color:#fff;text-decoration:none}.logo span{color:var(--azure)}
+  h1{font:700 clamp(30px,6vw,44px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:12px}
+  .lead{color:var(--muted);margin-bottom:28px}
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 14px;margin-bottom:8px}
+  .bar .t{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar .f{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--azure));transition:width .3s}
+  .bar small{color:var(--muted);font-size:13px}
+  fieldset{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:24px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  legend{font:600 19px Inter,sans-serif;padding:0 8px;display:flex;gap:10px;align-items:center}
+  .n{width:28px;height:28px;border-radius:50%;background:rgba(47,107,255,.18);color:var(--azure);display:inline-grid;place-items:center;font-size:14px}
+  label{display:grid;gap:6px;font-size:15px;color:var(--muted)}
+  .full{grid-column:1/-1}
+  input,select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#07090D;color:#fff;font:16px Inter,sans-serif}
+  textarea{min-height:92px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font-size:15px}
+  .chips input{width:auto;accent-color:var(--blue)}
+  .hint{grid-column:1/-1;color:var(--muted);font-size:14px;margin-top:-6px}
+  .check{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:14px}
+  .check input{width:20px;height:20px;flex:none;margin-top:2px}
+  .btn{width:100%;padding:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 40px rgba(47,107,255,.35)}
+  .btn:disabled{opacity:.5}
+  .msg{margin:12px 0;font-size:15px}.msg.err{color:#FF8A8A}
+  .done{text-align:center;padding:40px 24px;border:1px solid var(--line);background:var(--card);border-radius:22px}
+  .done h2{font:700 30px "Inter Tight",Inter,sans-serif;margin-bottom:10px}
+  .done p{color:var(--muted)}
+  [hidden]{display:none!important}
+  @media (max-width:560px){fieldset{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="index.html">Coach in <span>Tasca</span></a></div>
+  <h1>Il tuo questionario iniziale</h1>
+  <p class="lead">Benvenuto nel team! Queste risposte mi servono per costruire la tua scheda e il tuo piano alimentare su misura. Ci vogliono circa 10 minuti: rispondi con sincerità, non esistono risposte sbagliate.</p>
+
+  <form id="f" novalidate>
+    <div class="bar"><div class="t"><div class="f" id="prog"></div></div><small id="progT">0% completato</small></div>
+
+    <fieldset>
+      <legend><span class="n">1</span>Chi sei</legend>
+      <label>Nome *<input name="nome" required autocomplete="given-name"></label>
+      <label>Cognome *<input name="cognome" required autocomplete="family-name"></label>
+      <label>Email *<input name="email" type="email" required autocomplete="email"></label>
+      <label>Telefono / WhatsApp *<input name="telefono" type="tel" required autocomplete="tel"></label>
+      <label>Età *<input name="eta" type="number" min="18" max="90" required inputmode="numeric"></label>
+      <label>Sesso *<select name="sesso" required><option value="">Scegli…</option><option>Uomo</option><option>Donna</option></select></label>
+      <label>Altezza (cm) *<input name="altezza" type="number" min="130" max="230" required inputmode="numeric"></label>
+      <label>Peso attuale (kg) *<input name="peso" type="number" min="35" max="250" step="0.1" required inputmode="decimal"></label>
+      <label class="full">Circonferenza vita all'ombelico (cm, facoltativa)<input name="vita" type="number" min="40" max="200" inputmode="decimal"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">2</span>Il tuo obiettivo</legend>
+      <label class="full">Obiettivo principale *<select name="obiettivo" required><option value="">Scegli…</option><option>Dimagrire</option><option>Aumentare la massa muscolare</option><option>Tonificare / ricomposizione</option><option>Aumentare forza e prestazioni</option><option>Rimettermi in forma e stare meglio</option></select></label>
+      <label class="full">Raccontami il tuo obiettivo in concreto *<textarea name="obiettivo_dettaglio" required placeholder="Es. perdere 6 kg entro l'estate, vedere gli addominali, fare la prima trazione…"></textarea></label>
+      <label class="full">Perché è importante per te adesso?<textarea name="motivazione" placeholder="Cosa ti ha spinto a iniziare proprio ora?"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">3</span>Allenamento</legend>
+      <label class="full">Esperienza *<select name="livello" required><option value="">Scegli…</option><option>Mai allenato o fermo da più di un anno</option><option>Mi alleno da meno di 1 anno</option><option>Mi alleno da 1-3 anni</option><option>Mi alleno da più di 3 anni</option></select></label>
+      <label>Quanti giorni a settimana puoi allenarti? *<select name="giorni" required><option value="">Scegli…</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>Quanto tempo hai per ogni allenamento? *<select name="durata" required><option value="">Scegli…</option><option>30-45 minuti</option><option>45-60 minuti</option><option>60-90 minuti</option><option>Più di 90 minuti</option></select></label>
+      <label class="full">Dove ti alleni? *<select name="dove" required><option value="">Scegli…</option><option>Palestra completa</option><option>A casa</option><option>All'aperto / parco</option><option>Un po' in palestra e un po' a casa</option></select></label>
+      <div class="full"><label style="margin-bottom:8px">Attrezzatura che hai a disposizione</label>
+        <div class="chips" data-name="attrezzatura">
+          <label><input type="checkbox" value="Macchine e cavi">Macchine e cavi</label>
+          <label><input type="checkbox" value="Bilanciere e dischi">Bilanciere e dischi</label>
+          <label><input type="checkbox" value="Manubri">Manubri</label>
+          <label><input type="checkbox" value="Kettlebell">Kettlebell</label>
+          <label><input type="checkbox" value="Elastici">Elastici</label>
+          <label><input type="checkbox" value="Sbarra per trazioni">Sbarra per trazioni</label>
+          <label><input type="checkbox" value="Panca">Panca</label>
+          <label><input type="checkbox" value="Corpo libero">Solo corpo libero</label>
+        </div></div>
+      <label class="full">Esercizi che ami o che non sopporti<textarea name="esercizi" placeholder="Es. adoro la panca, odio gli affondi…"></textarea></label>
+      <label class="full">Fai altri sport o attività? Quanto ti muovi durante il giorno?<textarea name="attivita" placeholder="Es. calcetto il martedì, lavoro in ufficio seduto 8 ore, cammino 5.000 passi…"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">4</span>Salute</legend>
+      <label class="full">Hai infortuni, dolori o operazioni passate? *<textarea name="infortuni" required placeholder="Es. dolore alla spalla destra, ernia lombare, nessuno…"></textarea></label>
+      <label class="full">Hai patologie o prendi farmaci che dovrei conoscere? *<textarea name="patologie" required placeholder="Es. ipertensione, diabete, tiroide, nessuna…"></textarea></label>
+      <p class="hint">Se hai patologie o dolori importanti, prima di iniziare chiedi l'ok al tuo medico. Il coaching non sostituisce il parere medico.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">5</span>Alimentazione</legend>
+      <label>Come mangi? *<select name="dieta" required><option value="">Scegli…</option><option>Mangio di tutto</option><option>Vegetariano</option><option>Vegano</option><option>Pescetariano</option></select></label>
+      <label>Quanti pasti fai al giorno? *<select name="pasti" required><option value="">Scegli…</option><option>2</option><option>3</option><option>4</option><option>5 o più</option></select></label>
+      <label class="full">Allergie o intolleranze<input name="allergie" placeholder="Es. lattosio, frutta secca, nessuna"></label>
+      <label class="full">Cibi che non mangi o che non ti piacciono<input name="cibi_no" placeholder="Es. pesce, broccoli…"></label>
+      <label class="full">Descrivimi una tua giornata tipo a tavola *<textarea name="giornata_tipo" required placeholder="Colazione: … Pranzo: … Spuntini: … Cena: …"></textarea></label>
+      <label>Quanta acqua bevi al giorno?<select name="acqua"><option value="">Scegli…</option><option>Meno di 1 litro</option><option>1-2 litri</option><option>Più di 2 litri</option></select></label>
+      <label>Alcol<select name="alcol"><option value="">Scegli…</option><option>Mai</option><option>Solo nel weekend</option><option>Qualche volta in settimana</option><option>Quasi tutti i giorni</option></select></label>
+      <label class="full">Prendi integratori?<input name="integratori" placeholder="Es. proteine, creatina, nessuno"></label>
+      <label class="full">Hai mai contato calorie o macro?<select name="calorie"><option value="">Scegli…</option><option>Mai</option><option>Ci ho provato ma ho mollato</option><option>Sì, so come si fa</option></select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">6</span>Stile di vita</legend>
+      <label>Quante ore dormi a notte? *<select name="sonno" required><option value="">Scegli…</option><option>Meno di 6</option><option>6-7</option><option>7-8</option><option>Più di 8</option></select></label>
+      <label>Livello di stress (1 = zero, 10 = altissimo) *<select name="stress" required><option value="">Scegli…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <label class="full">Lavoro e orari (turni, orari in cui puoi allenarti)<input name="lavoro" placeholder="Es. impiegato 9-18, mi alleno la sera"></label>
+      <label class="full">C'è altro che dovrei sapere?<textarea name="note" placeholder="Qualsiasi cosa ti venga in mente"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <div class="check"><input type="checkbox" id="priv" required><label for="priv" style="display:block">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento esplicitamente al trattamento dei miei dati, compresi quelli sulla salute, per la preparazione del mio programma di allenamento e alimentazione. *</label></div>
+      <div class="check"><input type="checkbox" id="magg" required><label for="magg" style="display:block">Confermo di avere almeno 18 anni. *</label></div>
+    </fieldset>
+
+    <p class="msg" id="msg"></p>
+    <button class="btn" id="go" type="submit">Invia il questionario</button>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>Grazie, ricevuto! 💪</h2>
+    <p>Studio le tue risposte e preparo la tua scheda e il tuo piano su misura.<br>Ti scrivo su WhatsApp appena è tutto pronto.</p>
+    <p style="margin-top:22px"><a href="index.html">Torna al sito</a></p>
+  </div>
+</main>
+<script>
+  const URL_QUESTIONARIO = "https://hook.eu1.make.com/q3rkpww0x885fssqtas3sp0m5p4jrs2c";
+  const f = document.getElementById("f");
+  const req = [...f.querySelectorAll("[required]")];
+  function progresso(){
+    const ok = req.filter(el => el.type === "checkbox" ? el.checked : el.value.trim()).length;
+    const p = Math.round(ok / req.length * 100);
+    document.getElementById("prog").style.width = p + "%";
+    document.getElementById("progT").textContent = p + "% completato";
+  }
+  f.addEventListener("input", progresso); f.addEventListener("change", progresso);
+  // precompila nome ed email se arrivano nel link (es. ?nome=Mario&email=...)
+  const q = new URLSearchParams(location.search);
+  ["nome","cognome","email","telefono"].forEach(k => { if (q.get(k)) f.elements[k].value = q.get(k); });
+  progresso();
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = document.getElementById("msg"); msg.className = "msg err";
+    const manca = req.find(el => el.type === "checkbox" ? !el.checked : !el.value.trim());
+    if (manca) { msg.textContent = "Manca qualche risposta obbligatoria (quelle con *)."; manca.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.elements.email.value.trim())) { msg.textContent = "Controlla l'indirizzo email."; return; }
+    const dati = Object.fromEntries(new FormData(f));
+    dati.attrezzatura = [...f.querySelectorAll('[data-name="attrezzatura"] input:checked')].map(x => x.value).join(", ");
+    document.getElementById("go").disabled = true; msg.className = "msg"; msg.textContent = "Invio in corso…";
+    try {
+      const r = await fetch(URL_QUESTIONARIO, {method:"POST", body:new URLSearchParams(dati)});
+      if (!r.ok) throw new Error();
+      f.hidden = true; document.getElementById("done").hidden = false; window.scrollTo(0,0);
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = "Invio non riuscito. Riprova tra poco oppure scrivimi su WhatsApp.";
+      document.getElementById("go").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
