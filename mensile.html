@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Check mensile | Coach in Tasca by Luca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#050608;--card:#0E1118;--line:rgba(255,255,255,.08);--muted:#A3ABBD;--blue:#2F6BFF;--azure:#4FC3F7;color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:17px/1.6 Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased}
+  main{width:min(720px,100% - 32px);margin:0 auto;padding:28px 0 80px}
+  .logo{font:700 22px "Inter Tight",Inter,sans-serif;color:#fff;text-decoration:none}.logo span{color:var(--azure)}
+  .hero{display:flex;gap:16px;align-items:flex-end;margin:26px 0 18px}
+  .hero img{width:90px;flex:none}
+  h1{font:700 clamp(28px,6vw,40px)/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+  .lead{color:var(--muted)}
+  .box{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px;margin-bottom:16px}
+  ul{margin-left:18px;color:var(--muted);font-size:15px}
+  .foto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .foto label{display:grid;gap:8px;justify-items:center;text-align:center;padding:14px 8px;border:1px dashed rgba(79,195,247,.45);border-radius:16px;background:rgba(47,107,255,.06);cursor:pointer;color:#DDE3F0;font-size:14px;min-height:170px;align-content:center}
+  .foto label.ok{border-style:solid;border-color:var(--blue)}
+  .foto input{display:none}
+  .foto img{width:100%;max-height:150px;object-fit:contain;border-radius:10px;display:none}
+  .foto label.ok img{display:block}
+  .piu{width:44px;height:44px;border-radius:50%;background:rgba(47,107,255,.18);color:var(--azure);display:grid;place-items:center;font-size:26px}
+  .foto label.ok .piu{display:none}
+  .btn{width:100%;padding:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 40px rgba(47,107,255,.35)}
+  .btn:disabled{opacity:.5}
+  .msg{margin:12px 0;font-size:15px}.msg.err{color:#FF8A8A}
+  .done{text-align:center}
+  .done img{width:140px;margin-bottom:10px}
+  [hidden]{display:none!important}
+
+  label.q{display:block;margin:14px 0 6px;font-weight:600;font-size:15px}
+  select,textarea,input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0A0D13;color:#fff;font:16px Inter,sans-serif}
+  textarea{min-height:84px;resize:vertical}
+  .giorni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .giorni div{display:grid;gap:4px;text-align:center;font-size:12px;color:var(--muted)}
+  .giorni select{padding:10px 2px;font-size:14px;text-align:center}
+  h2{font:700 20px "Inter Tight",Inter,sans-serif;margin-bottom:6px}
+  .hint{color:var(--muted);font-size:14px}
+
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="index.html">Coach in <span>Tasca</span></a>
+  <div class="hero"><div>
+    <h1>Check di fine mese<span id="chi"></span></h1>
+    <p class="lead">5 minuti per dirmi com'è andata. Con queste risposte, i tuoi carichi, le misure e le foto preparo la scheda del prossimo mese.</p>
+  </div><img src="img/m_presenta.webp" alt="" width="243" height="560"></div>
+  <div id="form">
+    <div class="box">
+      <h2>La scheda di questo mese</h2>
+      <label class="q" for="voto">Quanto ti è piaciuta la scheda? *</label>
+      <select id="voto"><option value="">Scegli</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+      <label class="q" for="fatti">Quanti allenamenti sei riuscito a fare? *</label>
+      <select id="fatti"><option value="">Scegli</option><option>Tutti</option><option>Quasi tutti (1-2 saltati)</option><option>Circa la metà</option><option>Meno della metà</option></select>
+      <label class="q" for="piaciuti">Esercizi che ti sono piaciuti di più</label>
+      <textarea id="piaciuti" placeholder="es. panca, rematore"></textarea>
+      <label class="q" for="cambiare">Esercizi che non ti sono piaciuti o che vuoi cambiare</label>
+      <textarea id="cambiare" placeholder="es. affondi, troppo scomodi"></textarea>
+      <label class="q" for="durata">Gli allenamenti duravano il giusto?</label>
+      <select id="durata"><option>Sì, giusti</option><option>Troppo lunghi</option><option>Potrei fare di più</option></select>
+      <label class="q" for="dolori">Dolori o fastidi durante il mese? *</label>
+      <textarea id="dolori" placeholder="Scrivi No se va tutto bene, altrimenti dove e con quali esercizi"></textarea>
+    </div>
+    <div class="box">
+      <h2>Come stai</h2>
+      <label class="q" for="energia">Energia in palestra</label>
+      <select id="energia"><option>Alta</option><option selected>Normale</option><option>Bassa</option></select>
+      <label class="q" for="recupero">Recupero tra un allenamento e l'altro</label>
+      <select id="recupero"><option>Bene</option><option selected>Così così</option><option>Arrivo sempre stanco</option></select>
+      <label class="q" for="fame">Fame durante il mese</label>
+      <select id="fame"><option>Poca</option><option selected>Giusta</option><option>Tanta</option></select>
+      <label class="q" for="aderenza">Sei riuscito a stare vicino a calorie e proteine?</label>
+      <select id="aderenza"><option>Quasi sempre</option><option selected>A volte</option><option>Raramente</option></select>
+      <label class="q" for="sonno">Ore di sonno a notte, in media</label>
+      <select id="sonno"><option>Meno di 6</option><option selected>6-7</option><option>7-8</option><option>Più di 8</option></select>
+    </div>
+    <div class="box">
+      <h2>Il prossimo mese</h2>
+      <label class="q" for="obiettivo">Il tuo obiettivo</label>
+      <select id="obiettivo"><option>Resta lo stesso</option><option>Dimagrire</option><option>Aumentare la massa muscolare</option><option>Ricomposizione (perdere grasso e mettere muscolo)</option><option>Diventare più forte</option><option>Rimettermi in forma</option></select>
+      <label class="q">Giorni e minuti disponibili per allenarti</label>
+      <p class="hint">Lascia "Come prima" se non cambia niente.</p>
+      <div class="giorni" id="giorni"></div>
+      <label class="q" for="dove">Dove ti alleni</label>
+      <select id="dove"><option>Come prima</option><option>Palestra completa</option><option>Palestra piccola / condominiale</option><option>A casa con attrezzi</option><option>A casa a corpo libero</option></select>
+      <label class="q" for="desideri">Cosa vorresti cambiare, provare o migliorare?</label>
+      <textarea id="desideri" placeholder="es. più lavoro sulle spalle, provare lo stacco, allenamenti più corti"></textarea>
+    </div>
+    <div class="box">
+      <h2>📸 Le foto del mese *</h2>
+      <ul><li>Stessa luce, parete e ora delle volte scorse (meglio la mattina).</li><li>Abbigliamento aderente, in piedi, rilassato, tutto il corpo nell'inquadratura.</li></ul>
+      <div class="foto">
+        <label data-f="fronte"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Fronte</b></label>
+        <label data-f="lato"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Lato</b></label>
+        <label data-f="retro"><input type="file" accept="image/*"><span class="piu">+</span><img alt=""><b>Retro</b></label>
+      </div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <button class="btn" id="go" type="button">Invia il check</button>
+  </div>
+  <div class="box done" id="done" hidden>
+    <img src="img/m_esulta.webp" alt="">
+    <h2 style="font-size:28px">Check ricevuto! 💪</h2>
+    <p class="lead">Adesso preparo la scheda del prossimo mese: te la mando su WhatsApp appena è pronta.</p>
+  </div>
+</main>
+<script>
+{
+const URL_CHECK = "https://hook.eu1.make.com/k47y16nhoe6f9i2z9ahyt7ho6bl7v3yr";
+const q = new URLSearchParams(location.search);
+const cliente = q.get("c") || "", nome = q.get("n") || "";
+if (nome) document.getElementById("chi").textContent = ", " + nome.split(" ")[0];
+const G = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"], O = ["Come prima","No","30'","45'","60'","75'","90'+"];
+document.getElementById("giorni").innerHTML = G.map(g => '<div>' + g + '<select data-g="' + g + '">' + O.map(o => '<option>' + o + '</option>').join("") + '</select></div>').join("");
+const FOTO = {}, msg = document.getElementById("msg"), go = document.getElementById("go");
+if (!cliente) { msg.className = "msg err"; msg.textContent = "Apri questa pagina dal link che ti ho mandato, così il check arriva nella tua scheda."; go.disabled = true; }
+function riduci(file){ return new Promise((ok, ko) => {
+  const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.82)); };
+  img.onerror = () => ko(new Error("foto")); img.src = u; }); }
+document.querySelectorAll(".foto label").forEach(l => l.querySelector("input").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const d = await riduci(file); FOTO[l.dataset.f] = d.split(",")[1]; l.querySelector("img").src = d; l.classList.add("ok"); msg.textContent = ""; }
+  catch (err) { msg.className = "msg err"; msg.textContent = "Non riesco a leggere questa foto, provane un'altra."; }
+}));
+const v = id => document.getElementById(id).value.trim();
+const etichette = {voto: "Voto alla scheda", fatti: "Allenamenti fatti", piaciuti: "Esercizi piaciuti", cambiare: "Esercizi da cambiare", durata: "Durata allenamenti",
+  dolori: "Dolori o fastidi", energia: "Energia", recupero: "Recupero", fame: "Fame", aderenza: "Vicino a calorie e proteine", sonno: "Sonno",
+  obiettivo: "Obiettivo prossimo mese", dove: "Dove si allena", desideri: "Cosa vorrebbe cambiare"};
+go.addEventListener("click", async () => {
+  if (!v("voto") || !v("fatti") || !v("dolori")) { msg.className = "msg err"; msg.textContent = "Rispondi alle domande con * (voto, allenamenti fatti, dolori)."; return; }
+  if (!FOTO.fronte || !FOTO.lato || !FOTO.retro) { msg.className = "msg err"; msg.textContent = "Servono le tre foto del mese: fronte, lato e retro."; return; }
+  const r = {}; Object.keys(etichette).forEach(k => r[k] = v(k));
+  const gg = [...document.querySelectorAll("#giorni select")].filter(s => s.value !== "Come prima").map(s => s.dataset.g + " " + s.value);
+  r.disponibilita = gg.length ? G.map(g => { const s = document.querySelector('#giorni [data-g="' + g + '"]'); return g + " " + (s.value === "Come prima" ? "come prima" : s.value); }).join(", ") : "Come prima";
+  const riepilogo = Object.keys(etichette).map(k => etichette[k] + ": " + (r[k] || "-")).concat(["Disponibilità: " + r.disponibilita]).join("\n");
+  go.disabled = true; msg.className = "msg"; msg.textContent = "Invio in corso… può volerci qualche secondo";
+  try {
+    const res = await fetch(URL_CHECK, {method: "POST", body: new URLSearchParams({c: cliente, n: nome.replace(/_/g, " "), riepilogo, risposte_json: JSON.stringify(r),
+      fronte: FOTO.fronte, lato: FOTO.lato, retro: FOTO.retro})});
+    if (!res.ok) throw new Error();
+    document.getElementById("form").hidden = true; document.getElementById("done").hidden = false; scrollTo(0, 0);
+  } catch (err) { msg.className = "msg err"; msg.textContent = "Invio non riuscito. Riprova tra poco oppure scrivimi su WhatsApp."; go.disabled = false; }
+});
+}
+</script>
+</body>
+</html>
