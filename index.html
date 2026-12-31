@@ -81,12 +81,15 @@
   .trust b{display:block;font:700 22px "Inter Tight",sans-serif;color:#fff;letter-spacing:-.01em}
   .hero .pic{position:relative;align-self:end;display:flex;justify-content:center}
   .hero .pic img{width:min(100%,520px);max-height:76vh;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent);mask-image:linear-gradient(to bottom,#000 82%,transparent)}
+  .hero .cert{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);white-space:nowrap;bottom:18%;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(14,17,24,.82);border:1px solid rgba(47,107,255,.55);box-shadow:0 12px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 15px Inter,sans-serif;color:#fff}
+  .hero .cert span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);font-size:14px}
   .hero .pic.framed img{border-radius:28px 28px 0 0;object-fit:cover;aspect-ratio:4/5;max-height:none}
   @media (max-width:860px){
     .hero{padding-top:28px}
     .hero .wrap{grid-template-columns:1fr;min-height:0}
     .hero .pic{order:-1}
     .hero .pic img{width:min(78%,360px);max-height:52vh}
+    .hero .cert{font-size:13px;bottom:6%}
     .hero .txt{padding-bottom:64px}
   }
 </style>
@@ -108,6 +111,7 @@
     </div>
     <div class="pic" id="hero-pic">
       <img src="img/luca.webp" alt="Luca, il coach di Coach in Tasca" width="820" height="1429">
+      <div class="cert"><span>&#10003;</span>Coach e Personal Trainer certificato</div>
     </div>
   </div>
 </header>
